@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health - Cabinet Médical</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+  <div id="app">
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+    <button class="hamburger" id="hamburgerBtn" onclick="toggleSidebar()">☰</button>
+    <div class="app-layout">
+      <nav class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-icon">❤️</div>
+          <span>Health</span>
+        </div>
+        <div class="nav-links">
+          <a href="#/dashboard" data-page="dashboard" class="active">📊 Tableau de bord</a>
+          <a href="#/patients" data-page="patients">👥 Patients</a>
+          <a href="#/doctors" data-page="doctors">👨‍⚕️ Médecins</a>
+          <a href="#/appointments" data-page="appointments">📅 Rendez-vous</a>
+          <a href="#/consultations" data-page="consultations">📋 Consultations</a>
+          <a href="#/billing" data-page="billing">💰 Facturation</a>
+          <a href="#/analyses" data-page="analyses">🤖 Analyses IA</a>
+        </div>
+        <div class="sidebar-footer">
+          <small>Health v3.0</small>
+          <a href="#" class="sidebar-config" onclick="showChat()">💬 Assistant IA</a>
+          <a href="#" class="sidebar-config" onclick="showConfig()">⚙️ Configuration IA</a>
+          <a href="#" class="sidebar-config" onclick="authLogout()">🚪 Se déconnecter</a>
+        </div>
+      </nav>
+      <main class="main-content" id="mainContent">
+        <div class="loading">Chargement...</div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Titre</h2>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Core -->
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/errors.js"></script>
+  <script src="js/validators.js"></script>
+  <script src="js/db.js"></script>
+
+  <!-- Services -->
+  <script src="js/services/patients.js"></script>
+  <script src="js/services/doctors.js"></script>
+  <script src="js/services/appointments.js"></script>
+  <script src="js/services/consultations.js"></script>
+  <script src="js/services/billing.js"></script>
+  <script src="js/services/records.js"></script>
+  <script src="js/services/stats.js"></script>
+  <script src="js/services/ai.js"></script>
+
+  <!-- State & Components -->
+  <script src="js/store.js"></script>
+  <script src="js/components/modal.js"></script>
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/table.js"></script>
+  <script src="js/components/form.js"></script>
+  <script src="js/components/tabs.js"></script>
+  <script src="js/components/ai-chat.js"></script>
+  <script src="js/components/ai-config.js"></script>
+
+  <!-- Pages -->
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/patients.js"></script>
+  <script src="js/pages/doctors.js"></script>
+  <script src="js/pages/appointments.js"></script>
+  <script src="js/pages/consultations.js"></script>
+  <script src="js/pages/billing.js"></script>
+  <script src="js/pages/analyses.js"></script>
+
+  <!-- Auth & Router & Entry -->
+  <script src="js/auth.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
