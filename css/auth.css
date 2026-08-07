@@ -1,0 +1,71 @@
+/* ============================================================
+   HEALTH - Authentification
+   ============================================================ */
+
+/* Quand auth-mode est actif, on masque l'app et on affiche le login */
+body.auth-mode .app-layout,
+body.auth-mode .hamburger,
+body.auth-mode .sidebar-overlay { display: none; }
+
+.auth-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  padding: 20px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 36px 32px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 18px;
+}
+
+.auth-card h2 { margin: 0 0 6px; color: #0f172a; font-size: 22px; }
+.auth-sub { margin: 0 0 24px; color: #64748b; font-size: 13px; }
+
+.auth-card .form-group { text-align: left; margin-bottom: 14px; }
+.auth-card label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 6px; }
+.auth-card input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .2s;
+  box-sizing: border-box;
+}
+.auth-card input:focus { border-color: var(--primary); }
+
+.auth-actions .btn { width: 100%; }
+
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+}
+.btn-link:hover { text-decoration: underline; }
+
+#authError { color: #dc2626; font-size: 13px; margin-top: 12px; min-height: 18px; }
