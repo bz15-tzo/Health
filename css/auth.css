@@ -1,0 +1,549 @@
+/* ============================================================
+   HEALTH - Authentification (style inspiré UpGrowth.dz)
+   Fond pastel dégradé + glassmorphism
+   ============================================================ */
+
+/* Quand auth-mode est actif, on masque l'app et on affiche le login */
+body.auth-mode .app-layout,
+body.auth-mode .hamburger,
+body.auth-mode .sidebar-overlay { display: none; }
+
+.auth-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #E7F2FF 0%, #F5FAFF 45%, #E6FBF2 100%);
+}
+
+/* ---- Fonds animés (3 thèmes) ---- */
+.auth-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  display: none;
+}
+.auth-screen[data-auth-theme="1"] .theme-ecg { display: block; }
+.auth-screen[data-auth-theme="2"] .theme-radar { display: flex; align-items: center; justify-content: center; }
+.auth-screen[data-auth-theme="3"] .theme-aurora { display: block; }
+.auth-screen[data-auth-theme="4"] .theme-network { display: block; }
+.auth-screen[data-auth-theme="5"] .theme-breathe { display: flex; align-items: center; justify-content: center; }
+.auth-screen[data-auth-theme="6"] .theme-stars { display: block; }
+.auth-screen[data-auth-theme="7"] .theme-waves { display: block; }
+
+/* Thème 1 — Fond A : ligne de pouls continue */
+.auth-ecg-wrap { position: absolute; left: 0; right: 0; top: 56vh; height: 140px; }
+.auth-ecg-line { width: 100%; height: 100%; display: block; }
+.auth-ecg-beat {
+  transform: translateX(0);
+  animation: ecgScroll 3.6s linear infinite;
+}
+.auth-ecg-beat polyline { fill: none; stroke: rgba(5, 96, 227, .28); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+@keyframes ecgScroll { to { transform: translateX(-720px); } }
+.auth-ecg-dot {
+  position: absolute;
+  top: 10px;
+  left: 207px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(5, 96, 227, .6);
+  box-shadow: 0 0 10px rgba(78, 204, 236, .8);
+  animation: ecgScroll 3.6s linear infinite;
+}
+
+/* Thème 2 — Fond B : ondes de pouls (pulse radar) synchronisées au battement */
+.auth-pulse-ring {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px solid rgba(5, 96, 227, .35);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: authPulseRadar 1.15s cubic-bezier(.2, .6, .35, 1) infinite;
+}
+.auth-pulse-ring.r1 { animation-delay: 0s;   border-color: rgba(5, 96, 227, .35); }
+.auth-pulse-ring.r2 { animation-delay: .38s; border-color: rgba(78, 204, 236, .3); }
+.auth-pulse-ring.r3 { animation-delay: .76s; border-color: rgba(35, 226, 148, .3); }
+.auth-pulse-ring.r4 { animation-delay: .19s; border-color: rgba(5, 96, 227, .22); }
+@keyframes authPulseRadar {
+  0%   { transform: scale(.45); opacity: .85; }
+  60%  { opacity: .2; }
+  100% { transform: scale(4.4); opacity: 0; }
+}
+
+/* Thème 3 — Fond C : aurore dégradée lente + bulles qui montent */
+.auth-aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: .5;
+  will-change: transform;
+}
+.auth-aurora-blob.b1 {
+  width: 70vmax; height: 70vmax;
+  top: -25vmax; left: -15vmax;
+  background: radial-gradient(circle, rgba(78, 204, 236, .55), transparent 65%);
+  animation: auroraDrift 26s ease-in-out infinite alternate;
+}
+.auth-aurora-blob.b2 {
+  width: 60vmax; height: 60vmax;
+  bottom: -22vmax; right: -18vmax;
+  background: radial-gradient(circle, rgba(5, 96, 227, .5), transparent 65%);
+  animation: auroraDrift 32s ease-in-out infinite alternate-reverse;
+}
+.auth-aurora-blob.b3 {
+  width: 55vmax; height: 55vmax;
+  bottom: -15vmax; left: 5vmax;
+  background: radial-gradient(circle, rgba(35, 226, 148, .45), transparent 65%);
+  animation: auroraDrift 38s ease-in-out infinite alternate;
+}
+@keyframes auroraDrift {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(6vmax, -4vmax) scale(1.12); }
+  100% { transform: translate(-4vmax, 3vmax) scale(.95); }
+}
+.auth-bubble {
+  position: absolute;
+  bottom: -8vh;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .65), rgba(78, 204, 236, .12) 70%, transparent);
+  filter: blur(2px);
+  opacity: .55;
+  animation: bubbleRise linear infinite;
+}
+.auth-bubble:nth-child(4) { left: 8%;  width: 26px; height: 26px; animation-duration: 14s; animation-delay: 0s; }
+.auth-bubble:nth-child(5) { left: 24%; width: 14px; height: 14px; animation-duration: 19s; animation-delay: 4s; }
+.auth-bubble:nth-child(6) { left: 46%; width: 20px; height: 20px; animation-duration: 16s; animation-delay: 8s; }
+.auth-bubble:nth-child(7) { left: 68%; width: 12px; height: 12px; animation-duration: 22s; animation-delay: 2s; }
+.auth-bubble:nth-child(8) { left: 86%; width: 24px; height: 24px; animation-duration: 17s; animation-delay: 6s; }
+@keyframes bubbleRise {
+  0%   { transform: translateY(0) translateX(0); opacity: 0; }
+  8%   { opacity: .55; }
+  90%  { opacity: .4; }
+  100% { transform: translateY(-112vh) translateX(3vw); opacity: 0; }
+}
+
+/* Thème 4 — Fond : réseau de points connectés */
+.auth-network { width: 100%; height: 100%; }
+.auth-network-lines path { opacity: .7; animation: netLine 5s ease-in-out infinite; }
+.auth-network-nodes circle { fill: rgba(5, 96, 227, .55); animation: nodePulse 3.4s ease-in-out infinite; }
+.auth-network-nodes circle:nth-child(3n+1) { animation-delay: 0s; }
+.auth-network-nodes circle:nth-child(3n+2) { animation-delay: 1.2s; }
+.auth-network-nodes circle:nth-child(3n)   { animation-delay: 2.3s; }
+.auth-network-lines path:nth-child(2n) { animation-delay: 1s; }
+@keyframes netLine   { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes nodePulse { 0%, 100% { opacity: .3; }  50% { opacity: 1; } }
+
+/* Thème 5 — Fond : respiration (anneaux concentriques doux) */
+.auth-breathe-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid rgba(78, 204, 236, .3);
+  animation: breathe 8s ease-in-out infinite;
+}
+.auth-breathe-ring.r1 { width: 240px; height: 240px; }
+.auth-breathe-ring.r2 { width: 180px; height: 180px; border-color: rgba(35, 226, 148, .25); animation-delay: 1.6s; }
+.auth-breathe-ring.r3 { width: 120px; height: 120px; border-color: rgba(5, 96, 227, .35); animation-delay: 3.2s; }
+@keyframes breathe {
+  0%, 100% { transform: scale(1);    opacity: .5; }
+  50%      { transform: scale(1.35); opacity: .12; }
+}
+
+/* Thème 6 — Fond : poussière d'étoiles */
+.auth-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(78, 204, 236, .9);
+  animation: starTwinkle 4s ease-in-out infinite;
+}
+.auth-star:nth-child(1)  { top: 10%; left: 16%; width: 5px;  height: 5px;  animation-delay: 0s; }
+.auth-star:nth-child(2)  { top: 24%; left: 72%; width: 4px;  height: 4px;  animation-delay: .8s; }
+.auth-star:nth-child(3)  { top: 38%; left: 34%; width: 6px;  height: 6px;  animation-delay: 1.6s; }
+.auth-star:nth-child(4)  { top: 16%; left: 90%; width: 4px;  height: 4px;  animation-delay: 2.4s; }
+.auth-star:nth-child(5)  { top: 52%; left: 8%;  width: 5px;  height: 5px;  animation-delay: .4s; }
+.auth-star:nth-child(6)  { top: 64%; left: 58%; width: 4px;  height: 4px;  animation-delay: 1.2s; }
+.auth-star:nth-child(7)  { top: 30%; left: 46%; width: 3px;  height: 3px;  animation-delay: 2s; }
+.auth-star:nth-child(8)  { top: 74%; left: 26%; width: 5px;  height: 5px;  animation-delay: 2.8s; }
+.auth-star:nth-child(9)  { top: 82%; left: 82%; width: 4px;  height: 4px;  animation-delay: .6s; }
+.auth-star:nth-child(10) { top: 46%; left: 66%; width: 3px;  height: 3px;  animation-delay: 1.4s; }
+.auth-star:nth-child(11) { top: 88%; left: 44%; width: 4px;  height: 4px;  animation-delay: 2.2s; }
+.auth-star:nth-child(12) { top: 6%;  left: 58%; width: 3px;  height: 3px;  animation-delay: 3s; }
+@keyframes starTwinkle {
+  0%, 100% { opacity: .2; transform: scale(.7); }
+  50%      { opacity: 1;  transform: scale(1.15); }
+}
+
+/* Thème 7 — Fond : vagues aquatiques ondulantes */
+.auth-wave { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 300px; }
+.auth-wave-group { animation: waveScroll linear infinite; }
+.auth-wave-group.g1 { animation-duration: 14s; }
+.auth-wave-group.g2 { animation-duration: 9s; }
+@keyframes waveScroll { to { transform: translateX(-1440px); } }
+.auth-wave-path.w1 { fill: rgba(5, 96, 227, .16); }
+.auth-wave-path.w2 { fill: rgba(78, 204, 236, .12); }
+
+/* ---- Carte glassmorphism ---- */
+.auth-card {
+  position: relative;
+  width: 100%;
+  max-width: 410px;
+  background: rgba(255, 255, 255, .62);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 24px 70px rgba(4, 40, 91, .14), inset 0 1px 0 rgba(255, 255, 255, .7);
+  border-radius: 24px;
+  padding: 28px 34px 36px;
+  text-align: center;
+  animation: cardIn .55s cubic-bezier(.16, 1, .3, 1);
+  z-index: 1;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(28px) scale(.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---- Logo ECG flottant + anneau pulsant ---- */
+.auth-logo {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  margin: -60px auto 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0560E3, #4ECCEC);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: 0 16px 40px rgba(5, 96, 227, .45), inset 0 1px 0 rgba(255, 255, 255, .4);
+  animation: floatY 4.5s ease-in-out infinite;
+}
+.auth-logo .auth-logo-svg {
+  width: 42px;
+  height: 42px;
+  filter: drop-shadow(0 5px 10px rgba(4, 40, 91, .35));
+  display: none;
+}
+.auth-screen[data-auth-theme="1"] .logo-heart   { display: block; animation: heartBeatLite 1.15s ease-in-out infinite; }
+.auth-screen[data-auth-theme="2"] .logo-steth   { display: block; animation: stethFloat 3s ease-in-out infinite; }
+.auth-screen[data-auth-theme="3"] .logo-monogram { display: block; }
+.auth-screen[data-auth-theme="4"] .logo-cross     { display: block; animation: floatY 4.5s ease-in-out infinite; }
+.auth-screen[data-auth-theme="5"] .logo-caduceus  { display: block; animation: stethFloat 3s ease-in-out infinite; }
+.auth-screen[data-auth-theme="6"] .logo-ringpulse { display: block; }
+.auth-screen[data-auth-theme="7"] .logo-heartbeat { display: block; animation: heartBeatLite 1.15s ease-in-out infinite; }
+@keyframes stethFloat {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50%      { transform: translateY(-4px) rotate(-3deg); }
+}
+@keyframes heartBeatLite {
+  0%, 100% { transform: scale(1); }
+  12%      { transform: scale(1.12); }
+  24%      { transform: scale(1); }
+  36%      { transform: scale(1.08); }
+  50%      { transform: scale(1); }
+}
+.auth-logo .auth-heart-pulse { --pd: 90; stroke-dasharray: 90; stroke-dashoffset: 90; animation: pulseDraw 2.4s ease-in-out infinite; }
+.auth-logo .auth-mono-pulse  { --pd: 70; stroke-dasharray: 70; stroke-dashoffset: 70; animation: pulseDraw 2.4s ease-in-out infinite; }
+.auth-logo .auth-ring-pulse  { --pd: 85; stroke-dasharray: 85; stroke-dashoffset: 85; animation: pulseDraw 2.4s ease-in-out infinite; }
+@keyframes pulseDraw {
+  0%   { stroke-dashoffset: var(--pd, 90); opacity: 0; }
+  12%  { opacity: 1; }
+  85%  { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7px); }
+}
+.auth-logo::before {
+  content: '';
+  position: absolute;
+  inset: -11px;
+  border-radius: 50%;
+  border: 2px solid rgba(5, 96, 227, .35);
+  animation: pulseRing 1.15s cubic-bezier(.4, 0, .6, 1) infinite;
+}
+@keyframes pulseRing {
+  0%   { transform: scale(.92); opacity: .9; }
+  30%  { transform: scale(1.18); opacity: .35; }
+  60%  { transform: scale(1.28); opacity: 0; }
+  100% { transform: scale(1.28); opacity: 0; }
+}
+.auth-logo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(78, 204, 236, .55), transparent 70%);
+  filter: blur(6px);
+  animation: heartGlow 1.15s ease-in-out infinite;
+  z-index: -1;
+}
+@keyframes heartGlow {
+  0%, 100% { opacity: .45; transform: scale(.96); }
+  15%      { opacity: .95; transform: scale(1.05); }
+  30%      { opacity: .5;  transform: scale(1); }
+  40%      { opacity: .85; transform: scale(1.03); }
+}
+
+/* ---- Titre à dégradé animé ---- */
+.auth-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -.7px;
+  background: linear-gradient(90deg, #0560E3, #4ECCEC, #23E294, #0560E3);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientShift 6s linear infinite;
+}
+@keyframes gradientShift { to { background-position: 220% 0; } }
+
+.auth-sub { margin: 8px 0 26px; color: #475569; font-size: 14px; font-weight: 500; }
+
+.auth-card .form-group { text-align: left; margin-bottom: 16px; }
+.auth-card label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 7px; }
+
+/* ---- Champs glass ---- */
+.auth-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, .6);
+  border: 1.5px solid rgba(255, 255, 255, .9);
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(4, 40, 91, .06), inset 0 1px 0 rgba(255, 255, 255, .8);
+  transition: all var(--transition);
+}
+.auth-field:focus-within {
+  border-color: #4ECCEC;
+  box-shadow: 0 0 0 5px rgba(78, 204, 236, .22), 0 8px 22px rgba(4, 40, 91, .1);
+  background: rgba(255, 255, 255, .85);
+}
+.auth-field .auth-icon {
+  position: absolute;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  color: #5b6b85;
+  pointer-events: none;
+  transition: color var(--transition);
+}
+.auth-field:focus-within .auth-icon { color: #0560E3; }
+.auth-field input {
+  width: 100%;
+  padding: 14px 14px 14px 44px;
+  background: transparent;
+  border: none;
+  font-size: 14.5px;
+  outline: none;
+  color: #0f172a;
+  font-family: inherit;
+}
+.auth-field input::placeholder { color: #94a3b8; }
+
+/* ---- Bouton dégradé + brillance balayante (UpGrowth) ---- */
+.auth-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  justify-content: center;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  background: linear-gradient(135deg, #0560E3, #23E294);
+  box-shadow: 0 10px 28px rgba(5, 96, 227, .4), inset 0 1px 0 rgba(255, 255, 255, .4);
+  transition: all var(--transition);
+  font-family: inherit;
+}
+.auth-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent);
+  transform: skewX(-20deg);
+  animation: shine 3.6s ease-in-out infinite;
+}
+@keyframes shine {
+  0%, 55% { left: -130%; }
+  100%    { left: 160%; }
+}
+.auth-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 38px rgba(5, 96, 227, .55), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+.auth-btn:active { transform: translateY(0) scale(.98); }
+
+/* ---- Lien bascule ---- */
+.btn-link {
+  background: none;
+  border: none;
+  color: #0560E3;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  transition: color .2s;
+}
+.btn-link:hover { color: #23E294; text-decoration: underline; }
+
+#authError { color: #dc2626; font-size: 13px; margin-top: 14px; min-height: 18px; font-weight: 600; }
+
+/* ---- Sélecteur de thème (3 choix) ---- */
+.auth-theme-switch {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(100, 116, 139, .16);
+}
+.auth-theme-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(148, 163, 184, .45);
+  background: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(4, 40, 91, .1);
+  transition: all .2s;
+}
+.auth-theme-btn svg { width: 18px; height: 18px; display: block; }
+.auth-theme-btn:hover { transform: translateY(-2px); border-color: #4ECCEC; }
+.auth-theme-btn.active {
+  border-color: #0560E3;
+  box-shadow: 0 0 0 4px rgba(78, 204, 236, .22), 0 3px 12px rgba(4, 40, 91, .16);
+}
+
+/* ============================================================
+   Mode sombre : déclinaison glass sombre
+   ============================================================ */
+:root[data-theme="dark"] .auth-screen {
+  background: linear-gradient(135deg, #0b1226 0%, #101b33 50%, #0d1f2b 100%);
+}
+:root[data-theme="dark"] .auth-pulse-ring.r1 { border-color: rgba(78, 204, 236, .42); }
+:root[data-theme="dark"] .auth-pulse-ring.r2 { border-color: rgba(35, 226, 148, .36); }
+:root[data-theme="dark"] .auth-pulse-ring.r3 { border-color: rgba(5, 96, 227, .42); }
+:root[data-theme="dark"] .auth-pulse-ring.r4 { border-color: rgba(78, 204, 236, .26); }
+:root[data-theme="dark"] .auth-ecg-beat polyline { stroke: rgba(78, 204, 236, .4); }
+:root[data-theme="dark"] .auth-ecg-dot { background: rgba(78, 204, 236, .7); box-shadow: 0 0 10px rgba(78, 204, 236, .8); }
+:root[data-theme="dark"] .auth-aurora-blob { opacity: .6; }
+:root[data-theme="dark"] .auth-bubble { opacity: .7; }
+:root[data-theme="dark"] .auth-theme-btn { background: rgba(13, 21, 38, .85); border-color: rgba(255, 255, 255, .2); }
+:root[data-theme="dark"] .auth-theme-switch { border-color: rgba(255, 255, 255, .12); }
+:root[data-theme="dark"] .auth-theme-btn.active { border-color: #4ECCEC; box-shadow: 0 0 0 4px rgba(78, 204, 236, .18); }
+:root[data-theme="dark"] .auth-network-lines { stroke: rgba(78, 204, 236, .25); }
+:root[data-theme="dark"] .auth-network-nodes circle { fill: rgba(78, 204, 236, .7); }
+:root[data-theme="dark"] .auth-breathe-ring.r1 { border-color: rgba(78, 204, 236, .45); }
+:root[data-theme="dark"] .auth-breathe-ring.r2 { border-color: rgba(35, 226, 148, .4); }
+:root[data-theme="dark"] .auth-breathe-ring.r3 { border-color: rgba(5, 96, 227, .5); }
+:root[data-theme="dark"] .auth-wave-path.w1 { fill: rgba(78, 204, 236, .22); }
+:root[data-theme="dark"] .auth-wave-path.w2 { fill: rgba(5, 96, 227, .18); }
+:root[data-theme="dark"] .auth-card {
+  background: rgba(19, 29, 50, .6);
+  border-color: rgba(255, 255, 255, .12);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+:root[data-theme="dark"] .auth-title { filter: brightness(1.1); }
+:root[data-theme="dark"] .auth-sub { color: #9aa7bd; }
+:root[data-theme="dark"] .auth-card label { color: #cbd5e1; }
+:root[data-theme="dark"] .auth-field {
+  background: rgba(13, 21, 38, .5);
+  border-color: rgba(255, 255, 255, .14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+:root[data-theme="dark"] .auth-field:focus-within {
+  border-color: #4ECCEC;
+  background: rgba(13, 21, 38, .85);
+  box-shadow: 0 0 0 5px rgba(78, 204, 236, .18);
+}
+:root[data-theme="dark"] .auth-field input { color: #e5eaf3; }
+:root[data-theme="dark"] .auth-field input::placeholder { color: #64748b; }
+:root[data-theme="dark"] .auth-icon { color: #8fa3c0; }
+
+/* Fallback système (si aucun data-theme explicite) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .auth-screen { background: linear-gradient(135deg, #0b1226 0%, #101b33 50%, #0d1f2b 100%); }
+  :root:not([data-theme]) .auth-pulse-ring.r1 { border-color: rgba(78, 204, 236, .42); }
+  :root:not([data-theme]) .auth-pulse-ring.r2 { border-color: rgba(35, 226, 148, .36); }
+  :root:not([data-theme]) .auth-pulse-ring.r3 { border-color: rgba(5, 96, 227, .42); }
+  :root:not([data-theme]) .auth-pulse-ring.r4 { border-color: rgba(78, 204, 236, .26); }
+  :root:not([data-theme]) .auth-ecg-beat polyline { stroke: rgba(78, 204, 236, .4); }
+  :root:not([data-theme]) .auth-ecg-dot { background: rgba(78, 204, 236, .7); }
+  :root:not([data-theme]) .auth-aurora-blob { opacity: .6; }
+  :root:not([data-theme]) .auth-bubble { opacity: .7; }
+  :root:not([data-theme]) .auth-theme-btn { background: rgba(13, 21, 38, .85); border-color: rgba(255, 255, 255, .2); }
+  :root:not([data-theme]) .auth-theme-switch { border-color: rgba(255, 255, 255, .12); }
+  :root:not([data-theme]) .auth-theme-btn.active { border-color: #4ECCEC; box-shadow: 0 0 0 4px rgba(78, 204, 236, .18); }
+  :root:not([data-theme]) .auth-network-lines { stroke: rgba(78, 204, 236, .25); }
+  :root:not([data-theme]) .auth-network-nodes circle { fill: rgba(78, 204, 236, .7); }
+  :root:not([data-theme]) .auth-wave-path.w1 { fill: rgba(78, 204, 236, .22); }
+  :root:not([data-theme]) .auth-wave-path.w2 { fill: rgba(5, 96, 227, .18); }
+  :root:not([data-theme]) .auth-card {
+    background: rgba(19, 29, 50, .6);
+    border-color: rgba(255, 255, 255, .12);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .08);
+  }
+  :root:not([data-theme]) .auth-sub { color: #9aa7bd; }
+  :root:not([data-theme]) .auth-card label { color: #cbd5e1; }
+  :root:not([data-theme]) .auth-field {
+    background: rgba(13, 21, 38, .5);
+    border-color: rgba(255, 255, 255, .14);
+  }
+  :root:not([data-theme]) .auth-field input { color: #e5eaf3; }
+  :root:not([data-theme]) .auth-field input::placeholder { color: #64748b; }
+}
+
+/* Petit écran */
+@media (max-width: 480px) {
+  .auth-card { padding: 22px 22px 28px; }
+  .auth-logo { margin-top: -58px; }
+}
+
+/* Accessibilité : pas d'animation si réglage système */
+@media (prefers-reduced-motion: reduce) {
+  .auth-pulse-ring { animation: none; opacity: .15; }
+  .auth-ecg-beat, .auth-ecg-dot { animation: none; }
+  .auth-ecg-dot { opacity: 0; }
+  .auth-logo .logo-heart, .auth-logo .logo-steth, .auth-logo .logo-cross,
+  .auth-logo .logo-caduceus, .auth-logo .logo-heartbeat { animation: none; }
+  .auth-heart-pulse, .auth-mono-pulse, .auth-ring-pulse { animation: none; opacity: .9; }
+  .auth-aurora-blob, .auth-bubble { animation: none; }
+  .auth-aurora-blob { opacity: .4; }
+  .auth-bubble { opacity: 0; }
+  .auth-network-lines path, .auth-network-nodes circle, .auth-breathe-ring,
+  .auth-star, .auth-wave-group { animation: none; }
+  .auth-star { opacity: .4; }
+  .auth-logo::before, .auth-logo::after { animation: none; }
+}
+
+/* Petit écran : sélecteur compact */
+@media (max-width: 480px) {
+  .auth-theme-switch { gap: 8px; padding-top: 14px; }
+  .auth-theme-btn { width: 30px; height: 30px; }
+  .auth-theme-btn svg { width: 16px; height: 16px; }
+}
