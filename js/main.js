@@ -35,9 +35,9 @@ window.toggleTheme = function() {
   updateThemeUI();
 };
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   // Restauration de session
-  const loggedIn = window.Auth.restore();
+  const loggedIn = await window.Auth.restore();
 
   updateThemeUI();
 

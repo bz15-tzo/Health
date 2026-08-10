@@ -1,72 +1,60 @@
 // ============================================================
-// HEALTH - Authentification (Supabase)
+// HEALTH - Authentification (SDK officiel @supabase/supabase-js)
 // ============================================================
 
 window.Auth = (function() {
+  // Clés legacy (ancien flux REST) — nettoyées au restore
   const LS_TOKEN = 'sb_token';
   const LS_USER = 'sb_user';
 
-  let _session = null;
+  let _session = null; // { token, user }
 
-  function _save(token, user) {
-    _session = { token, user };
-    localStorage.setItem(LS_TOKEN, token);
-    if (user) localStorage.setItem(LS_USER, JSON.stringify(user));
-    window.DB.setToken(token);
+  function sb() { return window.SB.get(); }
+
+  function _applySession(session) {
+    _session = session ? { token: session.access_token, user: session.user } : null;
+    window.DB.setToken(session ? session.access_token : null);
   }
 
-  function restore() {
-    const token = localStorage.getItem(LS_TOKEN);
-    if (token) {
-      try { _session = { token, user: JSON.parse(localStorage.getItem(LS_USER) || 'null') }; }
-      catch (e) { _session = { token, user: null }; }
-      window.DB.setToken(token);
+  async function restore() {
+    try { localStorage.removeItem(LS_TOKEN); localStorage.removeItem(LS_USER); } catch (e) {}
+    try {
+      const { data } = await sb().auth.getSession();
+      _applySession(data.session);
+    } catch (e) {
+      _applySession(null);
     }
-    return !!token;
+    // Maintient le token REST (db.js) synchronisé (refresh automatique du SDK)
+    sb().auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') {
+        _applySession(session);
+      } else if (event === 'SIGNED_OUT') {
+        _applySession(null);
+      }
+    });
+    return isAuthenticated();
   }
 
   function isAuthenticated() { return !!_session?.token; }
   function getUser() { return _session?.user || null; }
 
-  async function _post(path, body) {
-    const res = await fetch(window.DB.authApi + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': window.DB.anonKey },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new window.Errors.AppError(err.error_description || err.error || 'Erreur d\'authentification', window.Errors.CODES.AUTH);
-    }
-    return res.json();
-  }
-
   async function signIn(email, password) {
-    const data = await _post('/token?grant_type=password', { email, password });
-    _save(data.access_token, data.user);
+    const { data, error } = await sb().auth.signInWithPassword({ email, password });
+    if (error) throw new window.Errors.AppError(error.message, window.Errors.CODES.AUTH);
+    _applySession(data.session);
     return data;
   }
 
   async function signUp(email, password) {
-    const data = await _post('/signup', { email, password });
-    _save(data.access_token, data.user);
+    const { data, error } = await sb().auth.signUp({ email, password });
+    if (error) throw new window.Errors.AppError(error.message, window.Errors.CODES.AUTH);
+    if (data.session) _applySession(data.session);
     return data;
   }
 
   async function signOut() {
-    try {
-      await fetch(window.DB.authApi + '/logout', {
-        method: 'POST',
-        headers: {
-          'apikey': window.DB.anonKey,
-          'Authorization': 'Bearer ' + (_session?.token || window.DB.anonKey),
-        },
-      });
-    } catch (e) { /* ignore */ }
-    _session = null;
-    localStorage.removeItem(LS_TOKEN);
-    localStorage.removeItem(LS_USER);
-    window.DB.setToken(null);
+    try { await sb().auth.signOut(); } catch (e) { /* ignore */ }
+    _applySession(null);
   }
 
   // Affiche l'écran de connexion (ou redirige vers la page demandée)
@@ -191,8 +179,17 @@ window.Auth = (function() {
     if (!email || !password) { errBox.textContent = 'Email et mot de passe requis'; return; }
     errBox.textContent = 'Connexion...';
     try {
-      if (window.__authMode === 'signup') await signUp(email, password);
-      else await signIn(email, password);
+      if (window.__authMode === 'signup') {
+        const res = await signUp(email, password);
+        if (!res?.session) {
+          errBox.textContent = 'Compte créé. Vérifie ta boîte mail puis connecte-toi.';
+          window.__authMode = 'login';
+          _setAuthModeLabels();
+          return;
+        }
+      } else {
+        await signIn(email, password);
+      }
       location.hash = '#/dashboard';
       location.reload();
     } catch (e) {
@@ -200,20 +197,22 @@ window.Auth = (function() {
     }
   }
 
-  function toggleAuthMode() {
-    window.__authMode = window.__authMode === 'login' ? 'signup' : 'login';
+  function _setAuthModeLabels() {
     const btn = document.querySelector('.auth-card .btn-primary');
     const link = document.querySelector('.auth-card .btn-link');
     if (btn) btn.textContent = window.__authMode === 'login' ? 'Se connecter' : 'Créer le compte';
     if (link) link.textContent = window.__authMode === 'login' ? 'Pas de compte ? S\'inscrire' : 'Déjà un compte ? Se connecter';
   }
 
+  function toggleAuthMode() {
+    window.__authMode = window.__authMode === 'login' ? 'signup' : 'login';
+    _setAuthModeLabels();
+  }
+
   // Force l'affichage du login (session invalide/expirée)
-  function forceLogin() {
-    _session = null;
-    localStorage.removeItem(LS_TOKEN);
-    localStorage.removeItem(LS_USER);
-    window.DB.setToken(null);
+  async function forceLogin() {
+    try { await sb().auth.signOut(); } catch (e) { /* ignore */ }
+    _applySession(null);
     guard();
   }
 
