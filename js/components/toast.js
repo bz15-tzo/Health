@@ -10,7 +10,7 @@ window.UI.toast = (function() {
     if (!container) {
       container = document.createElement('div');
       container.id = 'toastContainer';
-      container.style.cssText = 'position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px';
+      container.style.cssText = 'position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:min(360px,calc(100vw - 40px))';
       document.body.appendChild(container);
     }
     const t = document.createElement('div');

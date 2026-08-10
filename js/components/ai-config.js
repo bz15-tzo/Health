@@ -12,14 +12,14 @@ window.UI.aiConfig = (function() {
 
   function show() {
     const key = ai().getKey();
-    modal.show('⚙️ Configuration IA', `
+    modal.show(window.UI.icon('settings', 16) + ' Configuration IA', `
       <div class="form-group">
         <label>Clé API OpenAI</label>
         <input id="aiApiKey" type="password" value="${esc(key)}" placeholder="sk-..." style="width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius-xs);font-size:14px;outline:none;margin-bottom:8px">
       </div>
       <div class="modal-actions">
         <button class="btn btn-secondary" onclick="closeModal()">Annuler</button>
-        <button class="btn btn-primary" onclick="saveApiConfig()">💾 Enregistrer</button>
+        <button class="btn btn-primary" onclick="saveApiConfig()">${window.UI.icon('save', 14)} Enregistrer</button>
       </div>
     `);
   }

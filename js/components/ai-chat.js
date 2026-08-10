@@ -10,7 +10,7 @@ window.UI.aiChat = (function() {
   const toast = window.UI.toast;
 
   function show() {
-    modal.show('💬 Assistant IA', `
+    modal.show(window.UI.icon('message', 16) + ' Assistant IA', `
       <div id="chatMessages" style="max-height:320px;overflow-y:auto;margin-bottom:14px;padding:10px;background:var(--bg);border-radius:10px">
         <div class="chat-msg assistant">Bonjour ! Je suis votre assistant médical. Posez-moi une question sur les diagnostics, traitements ou statistiques.</div>
       </div>
@@ -48,7 +48,7 @@ window.UI.aiChat = (function() {
       const thinking = container.querySelector('.chat-msg:last-child');
       if (thinking && thinking.textContent === 'Réflexion...') {
         thinking.textContent = '';
-        thinking.innerHTML = '<span class="text-muted">❌ ' + esc(e.message) + '</span>';
+        thinking.innerHTML = '<span class="text-muted">' + window.UI.icon('alert', 14) + ' ' + esc(e.message) + '</span>';
       }
     }
   }
