@@ -16,7 +16,7 @@ window.Pages.consultations = (function() {
     try {
       const consultations = await window.Services.consultations.getConsultations();
       main.innerHTML = `
-        <div class="page-header"><h1>Consultations</h1><p>Suivi des consultations</p><button class="btn btn-primary" onclick="showConsultationForm()">+ Nouvelle Consultation</button></div>
+        <div class="page-header"><div class="page-title"><h1>Consultations</h1><p>Suivi des consultations</p></div><button class="btn btn-primary" onclick="showConsultationForm()">${window.UI.icon('plus', 14)} Nouvelle Consultation</button></div>
         ${table.render([
           { label: 'Date', render: c => formatDate(c.date) },
           { label: 'Patient', render: c => '<strong>' + esc(c.pFirstName) + ' ' + esc(c.pLastName) + '</strong>' },
@@ -24,15 +24,15 @@ window.Pages.consultations = (function() {
           { label: 'Diagnostic', render: c => c.diagnostic ? esc(c.diagnostic.slice(0,50) + (c.diagnostic.length > 50 ? '...' : '')) : '-' },
           { label: 'Actions', render: c => `
             <div class="actions-cell">
-              <button class="btn-sm btn-outline" onclick="showConsultationDetail(${c.id})">📋</button>
-              <button class="btn-sm btn-outline" onclick="showConsultationForm(${c.id})">✏️</button>
-              <button class="btn-sm btn-danger" onclick="deleteConsultation(${c.id})">🗑️</button>
+              <button class="btn-sm btn-outline icon-btn" onclick="showConsultationDetail(${c.id})" title="Voir">${window.UI.icon('clipboard', 14)}</button>
+              <button class="btn-sm btn-outline icon-btn" onclick="showConsultationForm(${c.id})" title="Modifier">${window.UI.icon('pencil', 14)}</button>
+              <button class="btn-sm btn-danger icon-btn" onclick="deleteConsultation(${c.id})" title="Supprimer">${window.UI.icon('trash', 14)}</button>
             </div>` },
         ], consultations, { emptyMessage: 'Aucune consultation' })}
       `;
     } catch (e) {
       window.Errors.handleError(e);
-      main.innerHTML = '<div class="error-state">❌ Erreur</div>';
+      main.innerHTML = '<div class="error-state">' + window.UI.icon('alert', 20) + ' Erreur</div>';
     }
   }
 
@@ -63,7 +63,7 @@ window.Pages.consultations = (function() {
         <div class="form-group"><label>Poids (kg)</label><input id="cPoids" value="${esc(c?.poids)}" placeholder="70"></div>
         <div class="form-group full-width"><label>Notes</label><textarea id="cNotes" rows="2">${esc(c?.notes)}</textarea></div>
       </div>
-      ${id ? `<div class="prescriptions-section"><h4>Prescriptions</h4><div id="prescriptionsList">${prescs.map(p => `<div class="presc-item" id="presc_${p.id}">${esc(p.medicament)} — ${esc(p.dosage||'')} (${esc(p.duree||'')}) <button class="btn-sm btn-danger" onclick="deletePresc(${p.id})">✕</button></div>`).join('')}</div><button class="btn-sm btn-outline mt-2" onclick="addPrescriptionInput(${id})">+ Ajouter médicament</button></div>` : ''}
+      ${id ? `<div class="prescriptions-section"><h4>Prescriptions</h4><div id="prescriptionsList">${prescs.map(p => `<div class="presc-item" id="presc_${p.id}">${esc(p.medicament)} — ${esc(p.dosage||'')} (${esc(p.duree||'')}) <button class="btn-sm btn-danger icon-btn" onclick="deletePresc(${p.id})" title="Supprimer">${window.UI.icon('x', 12)}</button></div>`).join('')}</div><button class="btn-sm btn-outline mt-2" onclick="addPrescriptionInput(${id})">${window.UI.icon('plus', 14)} Ajouter médicament</button></div>` : ''}
       <div class="modal-actions"><button class="btn btn-secondary" onclick="closeModal()">Annuler</button><button class="btn btn-primary" onclick="saveConsultation(${id||'null'})">Enregistrer</button></div>
     `);
   }
@@ -92,7 +92,7 @@ window.Pages.consultations = (function() {
   async function showConsultationDetail(id) {
     const c = await window.Services.consultations.getConsultation(id);
     if (!c) return;
-    modal.show('📋 Consultation du ' + formatDate(c.date), `
+    modal.show(window.UI.icon('clipboard', 16) + ' Consultation du ' + formatDate(c.date), `
       <div class="detail-grid">
         <div><strong>Patient:</strong> ${esc(c.pFirstName)} ${esc(c.pLastName)}</div>
         <div><strong>Médecin:</strong> Dr. ${esc(c.dFirstName)} ${esc(c.dLastName)}</div>
@@ -105,7 +105,7 @@ window.Pages.consultations = (function() {
         <div><strong>Poids:</strong> ${esc(c.poids) || '-'}</div>
         <div class="full-width"><strong>Notes:</strong><p>${esc(c.notes) || '-'}</p></div>
       </div>
-      ${c.prescriptions?.length ? `<h4 style="margin:16px 0 8px">💊 Prescriptions</h4>
+      ${c.prescriptions?.length ? `<h4 style="margin:16px 0 8px">${window.UI.icon('pill', 15)} Prescriptions</h4>
         <div class="table-container"><table class="table"><thead><tr><th>Médicament</th><th>Dosage</th><th>Durée</th></tr></thead>
         <tbody>${c.prescriptions.map(p => `<tr><td>${esc(p.medicament)}</td><td>${esc(p.dosage||'')}</td><td>${esc(p.duree||'')}</td></tr>`).join('')}</tbody></table></div>` : ''}
     `);
@@ -125,7 +125,7 @@ window.Pages.consultations = (function() {
       '<input placeholder="Médicament" id="pMed_' + idx + '">' +
       '<input placeholder="Dosage" id="pDos_' + idx + '" style="width:100px">' +
       '<input placeholder="Durée" id="pDur_' + idx + '" style="width:100px">' +
-      '<button class="btn-sm btn-success" onclick="savePresc(' + consultationId + ',' + idx + ')">✓</button></div>';
+      '<button class="btn-sm btn-success icon-btn" onclick="savePresc(' + consultationId + ',' + idx + ')" title="Enregistrer">' + window.UI.icon('check', 14) + '</button></div>';
   }
 
   async function savePresc(consultationId, idx) {
@@ -140,7 +140,7 @@ window.Pages.consultations = (function() {
       await window.Services.consultations.createPrescription(data);
       toast.show('Prescription ajoutée', 'success');
       const el = document.getElementById('presc_new_' + idx);
-      if (el) el.innerHTML = '<span style="color:var(--success)">✓ Ajouté</span>';
+      if (el) el.innerHTML = '<span style="display:inline-flex;align-items:center;gap:6px;color:var(--success)">' + window.UI.icon('check', 14) + ' Ajouté</span>';
     } catch (e) { window.Errors.handleError(e); }
   }
 

@@ -24,7 +24,7 @@ window.Pages.patients = (function() {
 
       const paged = table.paginate(patients, page || 1);
       main.innerHTML = `
-        <div class="page-header"><h1>Patients</h1><p>Gestion des patients</p><button class="btn btn-primary" onclick="showPatientForm()">+ Nouveau Patient</button></div>
+        <div class="page-header"><div class="page-title"><h1>Patients</h1><p>Gestion des patients</p></div><button class="btn btn-primary" onclick="showPatientForm()">${window.UI.icon('plus', 14)} Nouveau Patient</button></div>
         <div class="search-bar"><input type="text" id="patientSearch" placeholder="Rechercher par nom, prénom ou téléphone..." value="${esc(search)}" oninput="searchPatients()"></div>
         ${table.render([
           { label: 'Nom', key: 'lastName', render: p => '<strong>' + esc(p.lastName) + '</strong>' },
@@ -34,15 +34,15 @@ window.Pages.patients = (function() {
           { label: 'Date Naiss.', key: 'dateNaissance', render: p => formatDate(p.dateNaissance) || '-' },
           { label: 'Actions', key: 'actions', render: p => `
             <div class="actions-cell">
-              <button class="btn-sm btn-outline" onclick="showPatientForm(${p.id})">✏️</button>
-              <button class="btn-sm btn-outline" onclick="showPatientDetail(${p.id})">👤</button>
-              <button class="btn-sm btn-danger" onclick="deletePatient(${p.id})">🗑️</button>
+              <button class="btn-sm btn-outline icon-btn" onclick="showPatientForm(${p.id})" title="Modifier">${window.UI.icon('pencil', 14)}</button>
+              <button class="btn-sm btn-outline icon-btn" onclick="showPatientDetail(${p.id})" title="Détails">${window.UI.icon('user', 14)}</button>
+              <button class="btn-sm btn-danger icon-btn" onclick="deletePatient(${p.id})" title="Supprimer">${window.UI.icon('trash', 14)}</button>
             </div>` },
         ], paged.items, { emptyMessage: 'Aucun patient trouvé', total: paged.total, page: paged.current, perPage: window.CONFIG.PAGE_SIZE, onPage: 'renderPatients' })}
       `;
     } catch (e) {
       window.Errors.handleError(e);
-      main.innerHTML = '<div class="error-state">❌ Erreur</div>';
+      main.innerHTML = '<div class="error-state">' + window.UI.icon('alert', 20) + ' Erreur</div>';
     }
   }
 
@@ -104,7 +104,7 @@ window.Pages.patients = (function() {
     const consultations = await window.Services.consultations.getConsultations({ patientId: id });
     const records = await window.Services.records.getRecords(id);
     const bills = await window.Services.billing.getBills({ patientId: id });
-    modal.show('👤 ' + esc(p.firstName) + ' ' + esc(p.lastName), `
+    modal.show(window.UI.icon('user', 16) + ' ' + esc(p.firstName) + ' ' + esc(p.lastName), `
       <div class="patient-detail-tabs">
         <button class="tab-btn active" onclick="switchTab(this,'info')">Informations</button>
         <button class="tab-btn" onclick="switchTab(this,'consultations')">Consultations (${consultations.length})</button>
@@ -122,7 +122,7 @@ window.Pages.patients = (function() {
           <div><strong>Profession:</strong> ${esc(p.profession) || '-'}</div>
           <div><strong>Assurance:</strong> ${esc(p.assurance) || '-'}</div>
         </div>
-        <button class="btn btn-primary mt-2" onclick="closeModal();showPatientForm(${id})">✏️ Modifier</button>
+        <button class="btn btn-primary mt-2" onclick="closeModal();showPatientForm(${id})">${window.UI.icon('pencil', 14)} Modifier</button>
       </div>
       <div class="tab-pane" id="tab-consultations">${consultations.length === 0 ? '<p class="text-muted">Aucune consultation</p>' :
         consultations.map(c => `<div class="consult-item"><div><strong>${esc(formatDate(c.date))}</strong> — Dr. ${esc(c.dFirstName)} ${esc(c.dLastName)}</div><p>${esc(c.diagnostic || 'Pas de diagnostic')}</p></div>`).join('')}

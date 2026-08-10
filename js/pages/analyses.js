@@ -22,23 +22,23 @@ window.Pages.analyses = (function() {
       window.Store.set('patients', patients);
 
       main.innerHTML = `
-        <div class="page-header"><h1>Analyses IA</h1><p>Analyse des documents médicaux</p><button class="btn btn-primary" onclick="showRecordForm()">+ Nouveau Document</button></div>
+        <div class="page-header"><div class="page-title"><h1>Analyses IA</h1><p>Analyse des documents médicaux</p></div><button class="btn btn-primary" onclick="showRecordForm()">${window.UI.icon('plus', 14)} Nouveau Document</button></div>
         ${table.render([
           { label: 'Date', render: r => formatDate(r.date) },
           { label: 'Patient', render: r => '<strong>' + esc(r.pLastName) + ' ' + esc(r.pFirstName) + '</strong>' },
           { label: 'Type', render: r => '<span class="badge">' + esc(r.type) + '</span>' },
           { label: 'Description', render: r => esc((r.description || '').slice(0, 60)) },
-          { label: 'Analyse IA', render: r => r.analyse_resultat ? '<span class="badge success" style="color:var(--success)">✓ Analysé</span>' : '<span class="badge muted">—</span>' },
+          { label: 'Analyse IA', render: r => r.analyse_resultat ? `<span class="badge success">${window.UI.icon('check', 12)} Analysé</span>` : '<span class="badge muted">—</span>' },
           { label: 'Actions', render: r => `
             <div class="actions-cell">
-              ${r.analyse_resultat ? `<button class="btn-sm btn-outline" onclick="showAnalysis(${r.id})">🤖 Voir</button>` : `<button class="btn-sm btn-success" onclick="runAnalysis(${r.id})">🤖 Analyser</button>`}
-              <button class="btn-sm btn-danger" onclick="deleteRecord(${r.id})">🗑️</button>
+              ${r.analyse_resultat ? `<button class="btn-sm btn-outline" onclick="showAnalysis(${r.id})">${window.UI.icon('bot', 14)} Voir</button>` : `<button class="btn-sm btn-success" onclick="runAnalysis(${r.id})">${window.UI.icon('bot', 14)} Analyser</button>`}
+              <button class="btn-sm btn-danger icon-btn" onclick="deleteRecord(${r.id})" title="Supprimer">${window.UI.icon('trash', 14)}</button>
             </div>` },
         ], records, { emptyMessage: 'Aucun document' })}
       `;
     } catch (e) {
       window.Errors.handleError(e);
-      main.innerHTML = '<div class="error-state">❌ Erreur</div>';
+      main.innerHTML = '<div class="error-state">' + window.UI.icon('alert', 20) + ' Erreur</div>';
     }
   }
 
@@ -75,7 +75,7 @@ window.Pages.analyses = (function() {
   }
 
   async function runAnalysis(id) {
-    if (!window.Services.ai.getKey()) { toast.show('Configurez d’abord votre clé IA (⚙️ en haut)', 'error'); return; }
+    if (!window.Services.ai.getKey()) { toast.show('Configurez d’abord votre clé IA (Configuration IA)', 'error'); return; }
     toast.show('Analyse IA en cours…');
     try {
       const { analyse } = await window.Services.records.analyzeRecord(id);
@@ -96,7 +96,7 @@ window.Pages.analyses = (function() {
 
   function showAnalysisResult(analyse) {
     const txt = typeof analyse === 'string' ? analyse : (analyse?.content || JSON.stringify(analyse, null, 2));
-    modal.show('🤖 Analyse IA', `<div class="ai-result"><pre>${esc(txt)}</pre></div>
+    modal.show(window.UI.icon('bot', 16) + ' Analyse IA', `<div class="ai-result"><pre>${esc(txt)}</pre></div>
       <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">Fermer</button></div>`);
   }
 

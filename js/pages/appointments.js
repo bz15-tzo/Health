@@ -30,7 +30,7 @@ window.Pages.appointments = (function() {
       window.Store.set('patients', patients);
 
       main.innerHTML = `
-        <div class="page-header"><h1>Rendez-vous</h1><p>Planning des consultations</p><button class="btn btn-primary" onclick="showAppointmentForm()">+ Nouveau RDV</button></div>
+        <div class="page-header"><div class="page-title"><h1>Rendez-vous</h1><p>Planning des consultations</p></div><button class="btn btn-primary" onclick="showAppointmentForm()">${window.UI.icon('plus', 14)} Nouveau RDV</button></div>
         <div class="search-bar">
           <label>Date: <input type="date" id="filterDate" value="${esc(dateFilter)}" onchange="renderAppointments()"></label>
           <label>Statut: <select id="filterStatus" onchange="renderAppointments()">
@@ -49,16 +49,16 @@ window.Pages.appointments = (function() {
           { label: 'Statut', render: a => '<span class="badge ' + esc(a.status) + '">' + esc(a.status) + '</span>' },
           { label: 'Actions', render: a => `
             <div class="actions-cell">
-              <button class="btn-sm btn-outline" onclick="showAppointmentForm(${a.id})">✏️</button>
-              ${a.status==='programme' ? `<button class="btn-sm btn-success" onclick="updateApptStatus(${a.id},'confirme')">✓</button>` : ''}
-              ${a.status==='confirme' ? `<button class="btn-sm btn-success" onclick="updateApptStatus(${a.id},'termine')">✓</button>` : ''}
-              <button class="btn-sm btn-danger" onclick="deleteAppointment(${a.id})">🗑️</button>
+              <button class="btn-sm btn-outline icon-btn" onclick="showAppointmentForm(${a.id})" title="Modifier">${window.UI.icon('pencil', 14)}</button>
+              ${a.status==='programme' ? `<button class="btn-sm btn-success icon-btn" onclick="updateApptStatus(${a.id},'confirme')" title="Confirmer">${window.UI.icon('check', 14)}</button>` : ''}
+              ${a.status==='confirme' ? `<button class="btn-sm btn-success icon-btn" onclick="updateApptStatus(${a.id},'termine')" title="Terminer">${window.UI.icon('check', 14)}</button>` : ''}
+              <button class="btn-sm btn-danger icon-btn" onclick="deleteAppointment(${a.id})" title="Supprimer">${window.UI.icon('trash', 14)}</button>
             </div>` },
         ], apps, { emptyMessage: 'Aucun rendez-vous' })}
       `;
     } catch (e) {
       window.Errors.handleError(e);
-      main.innerHTML = '<div class="error-state">❌ Erreur</div>';
+      main.innerHTML = '<div class="error-state">' + window.UI.icon('alert', 20) + ' Erreur</div>';
     }
   }
 

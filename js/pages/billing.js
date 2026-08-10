@@ -28,11 +28,11 @@ window.Pages.billing = (function() {
       const pending = bills.filter(b => b.status !== 'paye').reduce((s, b) => s + (b.montant || 0), 0);
 
       main.innerHTML = `
-        <div class="page-header"><h1>Facturation</h1><p>Suivi des paiements</p><button class="btn btn-primary" onclick="showBillForm()">+ Nouvelle Facture</button></div>
+        <div class="page-header"><div class="page-title"><h1>Facturation</h1><p>Suivi des paiements</p></div><button class="btn btn-primary" onclick="showBillForm()">${window.UI.icon('plus', 14)} Nouvelle Facture</button></div>
         <div class="stats-grid">
-          <div class="stat-card"><span class="stat-value">${formatMoney(total)}</span><span class="stat-label">Encaissé</span></div>
-          <div class="stat-card"><span class="stat-value">${formatMoney(pending)}</span><span class="stat-label">En attente</span></div>
-          <div class="stat-card"><span class="stat-value">${formatMoney(totalAll)}</span><span class="stat-label">Total</span></div>
+          <div class="stat-card teal"><div class="stat-icon">${window.UI.icon('wallet', 20)}</div><span class="stat-num">${formatMoney(total)}</span><span class="stat-label">Encaissé</span></div>
+          <div class="stat-card orange"><div class="stat-icon">${window.UI.icon('clock', 20)}</div><span class="stat-num">${formatMoney(pending)}</span><span class="stat-label">En attente</span></div>
+          <div class="stat-card blue"><div class="stat-icon">${window.UI.icon('activity', 20)}</div><span class="stat-num">${formatMoney(totalAll)}</span><span class="stat-label">Total</span></div>
         </div>
         <div class="search-bar">
           <label>Statut: <select id="filterBillStatus" onchange="renderBills()">
@@ -50,15 +50,15 @@ window.Pages.billing = (function() {
           { label: 'Statut', render: b => '<span class="badge ' + esc(b.status) + '">' + esc(b.status) + '</span>' },
           { label: 'Actions', render: b => `
             <div class="actions-cell">
-              ${b.status !== 'paye' ? `<button class="btn-sm btn-success" onclick="payBill(${b.id})">💶 Encaisser</button>` : ''}
-              <button class="btn-sm btn-outline" onclick="showBillForm(${b.id})">✏️</button>
-              <button class="btn-sm btn-danger" onclick="deleteBill(${b.id})">🗑️</button>
+              ${b.status !== 'paye' ? `<button class="btn-sm btn-success" onclick="payBill(${b.id})">${window.UI.icon('wallet', 14)} Encaisser</button>` : ''}
+              <button class="btn-sm btn-outline icon-btn" onclick="showBillForm(${b.id})" title="Modifier">${window.UI.icon('pencil', 14)}</button>
+              <button class="btn-sm btn-danger icon-btn" onclick="deleteBill(${b.id})" title="Supprimer">${window.UI.icon('trash', 14)}</button>
             </div>` },
         ], bills, { emptyMessage: 'Aucune facture' })}
       `;
     } catch (e) {
       window.Errors.handleError(e);
-      main.innerHTML = '<div class="error-state">❌ Erreur</div>';
+      main.innerHTML = '<div class="error-state">' + window.UI.icon('alert', 20) + ' Erreur</div>';
     }
   }
 

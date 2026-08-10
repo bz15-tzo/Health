@@ -17,7 +17,7 @@ window.Pages.doctors = (function() {
       const doctors = await window.Services.doctors.getDoctors();
       window.Store.set('doctors', doctors);
       main.innerHTML = `
-        <div class="page-header"><h1>Médecins</h1><p>Gestion des praticiens</p><button class="btn btn-primary" onclick="showDoctorForm()">+ Nouveau Médecin</button></div>
+        <div class="page-header"><div class="page-title"><h1>Médecins</h1><p>Gestion des praticiens</p></div><button class="btn btn-primary" onclick="showDoctorForm()">${window.UI.icon('plus', 14)} Nouveau Médecin</button></div>
         ${table.render([
           { label: 'Nom', render: d => '<strong>Dr. ' + esc(d.lastName) + '</strong>' },
           { label: 'Prénom', key: 'firstName' },
@@ -26,14 +26,14 @@ window.Pages.doctors = (function() {
           { label: 'Email', key: 'email', render: d => d.email || '-' },
           { label: 'Actions', render: d => `
             <div class="actions-cell">
-              <button class="btn-sm btn-outline" onclick="showDoctorForm(${d.id})">✏️</button>
-              <button class="btn-sm btn-danger" onclick="deleteDoctor(${d.id})">🗑️</button>
+              <button class="btn-sm btn-outline icon-btn" onclick="showDoctorForm(${d.id})" title="Modifier">${window.UI.icon('pencil', 14)}</button>
+              <button class="btn-sm btn-danger icon-btn" onclick="deleteDoctor(${d.id})" title="Supprimer">${window.UI.icon('trash', 14)}</button>
             </div>` },
         ], doctors, { emptyMessage: 'Aucun médecin' })}
       `;
     } catch (e) {
       window.Errors.handleError(e);
-      main.innerHTML = '<div class="error-state">❌ Erreur</div>';
+      main.innerHTML = '<div class="error-state">' + window.UI.icon('alert', 20) + ' Erreur</div>';
     }
   }
 
