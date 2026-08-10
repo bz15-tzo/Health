@@ -29,18 +29,31 @@ window.DB = (function() {
     return res.json();
   }
 
+  // Associe automatiquement les lignes écrites à l'utilisateur connecté
+  // (RLS : WITH CHECK user_id = auth.uid()).
+  function owned(data) {
+    if (!data) return data;
+    const user = window.Auth && window.Auth.getUser && window.Auth.getUser();
+    if (user && user.id) {
+      const d = Object.assign({}, data);
+      d.user_id = user.id;
+      return d;
+    }
+    return data;
+  }
+
   function table(name) {
     return {
       get(path, headers) { return req(API + '/' + name + (path || ''), { headers }); },
       select(path) { return req(API + '/' + name + '?select=*' + (path || '')); },
       insert(data, headers) {
-        return req(API + '/' + name, { method: 'POST', body: JSON.stringify(data), headers: Object.assign({ Prefer: 'return=representation' }, headers) });
+        return req(API + '/' + name, { method: 'POST', body: JSON.stringify(owned(data)), headers: Object.assign({ Prefer: 'return=representation' }, headers) });
       },
       update(id, data, headers) {
-        return req(API + '/' + name + '?id=eq.' + id, { method: 'PATCH', body: JSON.stringify(data), headers: Object.assign({ Prefer: 'return=representation' }, headers) }).then(r => r?.[0]);
+        return req(API + '/' + name + '?id=eq.' + id, { method: 'PATCH', body: JSON.stringify(owned(data)), headers: Object.assign({ Prefer: 'return=representation' }, headers) }).then(r => r?.[0]);
       },
       updateWhere(q, data, headers) {
-        return req(API + '/' + name + q, { method: 'PATCH', body: JSON.stringify(data), headers: Object.assign({ Prefer: 'return=representation' }, headers) }).then(r => r?.[0]);
+        return req(API + '/' + name + q, { method: 'PATCH', body: JSON.stringify(owned(data)), headers: Object.assign({ Prefer: 'return=representation' }, headers) }).then(r => r?.[0]);
       },
       remove(id) { return req(API + '/' + name + '?id=eq.' + id, { method: 'DELETE' }); },
     };

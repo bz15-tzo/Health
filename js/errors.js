@@ -32,8 +32,10 @@ window.Errors = (function() {
   function classify(err) {
     if (err instanceof AppError) return err;
     if (!navigator.onLine) return new AppError(MESSAGES.NETWORK, CODES.NETWORK);
-    if (err.message && /401|403|expir|token/i.test(err.message)) return new AppError(MESSAGES.AUTH, CODES.AUTH);
-    return new AppError(err.message || MESSAGES.UNKNOWN, CODES.UNKNOWN);
+    const msg = err.message || '';
+    if (/401|expir|token/i.test(msg)) return new AppError(MESSAGES.AUTH, CODES.AUTH);
+    if (/403|row-level security|policy/i.test(msg)) return new AppError(MESSAGES.PERMISSION, CODES.PERMISSION);
+    return new AppError(msg || MESSAGES.UNKNOWN, CODES.UNKNOWN);
   }
 
   // Affiche un toast adapté au type d'erreur
